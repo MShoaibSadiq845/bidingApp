@@ -12,19 +12,15 @@ export class AuthService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     private jwtService: JwtService,
-  ) {}
+  ) { }
 
   async register(registerDto: RegisterDto) {
     const { fullName, email, mobileNumber, country, username, password } = registerDto;
-    
+
+    // Sirf email par check
     const existingEmail = await this.userModel.findOne({ email });
     if (existingEmail) {
       throw new BadRequestException('User with this email already exists');
-    }
-
-    const existingUsername = await this.userModel.findOne({ username });
-    if (existingUsername) {
-      throw new BadRequestException('Username is already taken');
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
