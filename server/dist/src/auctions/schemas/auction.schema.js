@@ -1,0 +1,1 @@
+//# sourceMappingURL=auction.schema.js.map
