@@ -8,7 +8,8 @@ import { Heart } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function LiveAuctionsSlider() {
-  const { data: cars, isLoading, isError } = useGetCarsQuery({ status: "active" });
+  const { data: cars, isLoading, isFetching, isError } = useGetCarsQuery({ status: "active" });
+  const showLoading = isLoading || isFetching;
   const [toggleWishlist] = useToggleWishlistMutation();
 
   const handleWishlist = async (carId: string, e: React.MouseEvent) => {
@@ -39,12 +40,12 @@ export default function LiveAuctionsSlider() {
       {/* Tabs */}
       <div className="border-b border-white/20 mb-10 flex justify-start">
         <button className="font-['Lato'] font-semibold text-[16px] text-white pb-3 border-b-2 border-amber-400 px-2">
-          Live Auctions ({isLoading ? "..." : cars?.length || 0})
+          Live Auctions ({showLoading ? "..." : cars?.length || 0})
         </button>
       </div>
 
       {/* Loading Skeletons */}
-      {isLoading && (
+      {showLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="bg-white/10 animate-pulse rounded-lg h-[380px] p-4 flex flex-col justify-between space-y-4 border border-white/5 shadow-inner">
@@ -69,7 +70,7 @@ export default function LiveAuctionsSlider() {
         </div>
       )}
 
-      {!isLoading && (!cars || cars.length === 0) && (
+      {!showLoading && (!cars || cars.length === 0) && (
         <div className="text-center py-12 text-white/80 bg-white/5 rounded-xl border border-white/10">
           <p className="text-lg font-medium">No live auctions right now.</p>
           <Link href="/sell" className="inline-block mt-4 text-amber-400 font-bold underline">
@@ -79,7 +80,7 @@ export default function LiveAuctionsSlider() {
       )}
 
       {/* Dynamic Cards Grid */}
-      {!isLoading && cars && cars.length > 0 && (
+      {!showLoading && cars && cars.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {cars.map((item: any) => (
             <div
