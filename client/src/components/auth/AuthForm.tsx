@@ -15,6 +15,7 @@ import { Eye, EyeOff } from "lucide-react";
 const loginSchema = yup.object({
   email: yup.string().email("Enter a valid email").required("Email is required"),
   password: yup.string().min(6, "Min 6 characters").required("Password is required"),
+  rememberMe: yup.boolean().oneOf([true], "You must check Remember me to log in"),
 });
 
 const registerSchema = yup.object({
@@ -134,8 +135,12 @@ export default function AuthForm({ mode }: AuthFormProps) {
     }
   };
 
-  const onInvalidLogin = () => {
-    toast.error("Please fill in all required login fields correctly.");
+  const onInvalidLogin = (errors: any) => {
+    if (errors.rememberMe) {
+      toast.error("Please check the 'Remember me' box to log in.");
+    } else {
+      toast.error("Please fill in all required login fields correctly.");
+    }
   };
 
   // ── Register Success & Error Handlers ───────────────────────────────────────
@@ -515,11 +520,16 @@ export default function AuthForm({ mode }: AuthFormProps) {
               {/* Remember + Forgot */}
               <div className="auth-remember-row">
                 <label className="left" style={{ cursor: "pointer" }}>
-                  <input type="checkbox" id="remember-me" />
+                  <input type="checkbox" id="remember-me" {...loginForm.register("rememberMe")} />
                   <span>Remember me</span>
                 </label>
                 <a href="#" className="auth-forgot">Forgot Password</a>
               </div>
+              {loginForm.formState.errors.rememberMe && (
+                <p className="auth-field-error" style={{ marginTop: "-12px", marginBottom: "16px" }}>
+                  {loginForm.formState.errors.rememberMe.message}
+                </p>
+              )}
 
               <button
                 id="login-submit-btn"
