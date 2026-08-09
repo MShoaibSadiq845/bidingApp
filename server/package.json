@@ -4,11 +4,8 @@
   "description": "NestJS Bidding App Backend",
   "main": "dist/main.js",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/main.js",
-    "start:dev": "nodemon --watch src -e ts --exec ts-node src/main.ts",
-    "seed": "ts-node src/seed.ts",
-    "start:debug": "nodemon --watch src -e ts --exec ts-node --inspect src/main.ts"
+    "build": "npx tsc",
+    "start": "node dist/main.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.11",
@@ -31,7 +28,8 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "socket.io": "^4.8.1",
-    "streamifier": "^0.1.1"
+    "streamifier": "^0.1.1",
+    "typescript": "^5.8.2"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -42,7 +40,6 @@
     "@types/streamifier": "^0.1.2",
     "nodemon": "^3.1.9",
     "ts-node": "^10.9.2",
-    "tsx": "^4.23.11",
-    "typescript": "^5.8.2"
+    "tsx": "^4.23.11"
   }
 }
