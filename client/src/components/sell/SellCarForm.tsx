@@ -93,7 +93,7 @@ export default function SellCarForm() {
       // Append the actual file
       formData.append("photo", data.photo[0]);
 
-      const response = await fetch(`${process.env.NEXT_DEPLOY_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/cars`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/cars`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

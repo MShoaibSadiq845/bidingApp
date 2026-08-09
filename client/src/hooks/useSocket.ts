@@ -14,7 +14,7 @@ export function useSocket() {
   const [notifications, setNotifications] = useState<NotificationPayload[]>([]);
 
   useEffect(() => {
-    const socketUrl = process.env.NEXT_DEPLOY_SOCKET_URL || process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
     const socket = io(socketUrl, {
       transports: ['websocket', 'polling'],
     });
