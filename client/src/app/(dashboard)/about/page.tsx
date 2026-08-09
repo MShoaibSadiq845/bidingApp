@@ -20,7 +20,7 @@ export default function AboutPage() {
       category: "Supercar",
     },
     {
-      url: "https://images.unsplash.com/photo-1555219507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800",
+      url: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&q=80&w=800",
       title: "BMW M4 Competition",
       category: "Sports Coupe",
     },

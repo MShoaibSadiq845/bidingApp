@@ -20,8 +20,66 @@ const loginSchema = yup.object({
 const registerSchema = yup.object({
   fullName: yup.string().min(2, "Min 2 characters").required("Full name is required"),
   email: yup.string().email("Enter a valid email").required("Email is required"),
-  mobileNumber: yup.string().optional(),
-  country: yup.string().optional(),
+  country: yup.string().required("Please select a country"),
+  mobileNumber: yup
+    .string()
+    .test("mobile-validation", function (value) {
+      const { country } = this.parent;
+      if (!value) return true; // Optional if left empty, but if provided, validate against country
+
+      if (!country) {
+        return this.createError({ message: "Please select a country before entering a mobile number" });
+      }
+
+      const cleanVal = value.replace(/[\s-+]/g, "");
+
+      if (country === "PK") {
+        // Pakistan: 11 digits starting with 03 (e.g., 03281298871) or 12 digits with 92
+        const isValidPk = /^(?:03\d{9}|92\d{10}|3\d{9})$/.test(cleanVal);
+        if (!isValidPk) {
+          return this.createError({
+            message: "Invalid Pakistani number. Must be 11 digits starting with 03 (e.g. 03281298871).",
+          });
+        }
+      } else if (country === "IN") {
+        // India: 10 digits starting with 6-9
+        const isValidIn = /^[6-9]\d{9}$/.test(cleanVal);
+        if (!isValidIn) {
+          return this.createError({
+            message: "Invalid Indian mobile number. Must be 10 digits starting with 6-9.",
+          });
+        }
+      } else if (country === "US" || country === "CA") {
+        // North America: 10 digits
+        if (!/^\d{10,11}$/.test(cleanVal)) {
+          return this.createError({
+            message: "Invalid North American phone number (must be 10-11 digits).",
+          });
+        }
+      } else if (country === "GB") {
+        // UK: 10-11 digits
+        if (!/^\d{10,11}$/.test(cleanVal)) {
+          return this.createError({
+            message: "Invalid UK phone number (must be 10-11 digits).",
+          });
+        }
+      } else if (country === "AU") {
+        // Australia: 9-10 digits
+        if (!/^\d{9,10}$/.test(cleanVal)) {
+          return this.createError({
+            message: "Invalid Australian phone number.",
+          });
+        }
+      } else if (country === "AE") {
+        // UAE: 9-12 digits
+        if (!/^\d{9,12}$/.test(cleanVal)) {
+          return this.createError({
+            message: "Invalid UAE phone number.",
+          });
+        }
+      }
+      return true;
+    }),
   username: yup.string().min(3, "Min 3 characters").required("Username is required"),
   password: yup.string().min(6, "Min 6 characters").required("Password is required"),
   confirmPassword: yup
@@ -63,7 +121,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
     router.push(t === "login" ? "/login" : "/register");
   };
 
-  // ── Login ────────────────────────────────────────────────────────────────────
+  // ── Login Success & Error Handlers ──────────────────────────────────────────
   const onLogin = async (data: LoginData) => {
     const tid = toast.loading("Signing you in…");
     try {
@@ -76,7 +134,11 @@ export default function AuthForm({ mode }: AuthFormProps) {
     }
   };
 
-  // ── Register ─────────────────────────────────────────────────────────────────
+  const onInvalidLogin = () => {
+    toast.error("Please fill in all required login fields correctly.");
+  };
+
+  // ── Register Success & Error Handlers ───────────────────────────────────────
   const onRegister = async (data: RegisterData) => {
     const tid = toast.loading("Creating your account…");
     try {
@@ -84,15 +146,26 @@ export default function AuthForm({ mode }: AuthFormProps) {
         fullName: data.fullName,
         email: data.email,
         mobileNumber: data.mobileNumber || "",
-        country: data.country || "US",
+        country: data.country,
         username: data.username,
         password: data.password,
       }).unwrap();
-      // Only show success, do not automatically log in
       toast.success("Account created! Please log in.", { id: tid });
       switchTab("login");
     } catch (err: any) {
       toast.error(err?.data?.message || "Registration failed. Please try again.", { id: tid });
+    }
+  };
+
+  const onInvalidRegister = (errors: any) => {
+    if (errors.terms) {
+      toast.error("Please check the Terms & Conditions box.");
+    } else if (errors.recaptcha) {
+      toast.error("Please verify you are not a robot.");
+    } else if (errors.country || errors.mobileNumber) {
+      toast.error(errors.mobileNumber?.message || errors.country?.message || "Please check your country and phone number.");
+    } else {
+      toast.error("Please fix the errors in the form before submitting.");
     }
   };
 
@@ -342,53 +415,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           transform: none;
         }
 
-        /* ─── Or divider ───────────────────────────── */
-        .auth-or {
-          text-align: center;
-          font-size: 0.82rem;
-          color: #888;
-          margin-bottom: 16px;
-          position: relative;
-        }
-        .auth-or::before, .auth-or::after {
-          content: '';
-          position: absolute;
-          top: 50%;
-          width: 38%;
-          height: 1px;
-          background: #e5e7eb;
-        }
-        .auth-or::before { left: 0; }
-        .auth-or::after { right: 0; }
-
-        /* ─── Social icons ─────────────────────────── */
-        .auth-social {
-          display: flex;
-          justify-content: center;
-          gap: 16px;
-        }
-        .auth-social-btn {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          border: 1.5px solid #e5e7eb;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          background: #fff;
-          transition: all 0.2s;
-          font-size: 1rem;
-          font-weight: 800;
-        }
-        .auth-social-btn:hover {
-          border-color: #2E3D83;
-          background: #f0f4ff;
-        }
-        .auth-social-btn.google { color: #ea4335; }
-        .auth-social-btn.facebook { color: #1877f2; }
-        .auth-social-btn.twitter { color: #1da1f2; }
-
         /* ─── Captcha placeholder ──────────────────── */
         .auth-captcha {
           border: 1.5px solid #d1d5db;
@@ -441,7 +467,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               </button>
             </p>
 
-            <form onSubmit={loginForm.handleSubmit(onLogin)} noValidate>
+            <form onSubmit={loginForm.handleSubmit(onLogin, onInvalidLogin)} noValidate>
               {/* Email */}
               <div className="auth-grid-1">
                 <label className="auth-field-label">
@@ -490,7 +516,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               <div className="auth-remember-row">
                 <label className="left" style={{ cursor: "pointer" }}>
                   <input type="checkbox" id="remember-me" />
-                  <span>Rememebeme</span>
+                  <span>Remember me</span>
                 </label>
                 <a href="#" className="auth-forgot">Forgot Password</a>
               </div>
@@ -503,13 +529,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
               >
                 {loginLoading ? "Signing in…" : "Log In"}
               </button>
-
-              <div className="auth-or">Or Register With</div>
-              <div className="auth-social">
-                <button type="button" className="auth-social-btn google" title="Google">G</button>
-                <button type="button" className="auth-social-btn facebook" title="Facebook">f</button>
-                <button type="button" className="auth-social-btn twitter" title="Twitter">𝕏</button>
-              </div>
             </form>
           </div>
         )}
@@ -529,7 +548,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               </button>
             </p>
 
-            <form onSubmit={registerForm.handleSubmit(onRegister)} noValidate>
+            <form onSubmit={registerForm.handleSubmit(onRegister, onInvalidRegister)} noValidate>
               {/* ── Personal Information ─────────────────── */}
               <p className="auth-section-label">Personal Information</p>
 
@@ -550,21 +569,28 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 )}
               </div>
 
-              {/* Email + Phone */}
+              {/* Country + Phone */}
               <div className="auth-grid-2">
                 <div>
                   <label className="auth-field-label">
-                    Enter Your Email<span>*</span>
+                    Country<span>*</span>
                   </label>
-                  <input
-                    id="reg-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    className={`auth-field-input ${registerForm.formState.errors.email ? "error" : ""}`}
-                    {...registerForm.register("email")}
-                  />
-                  {registerForm.formState.errors.email && (
-                    <p className="auth-field-error">{registerForm.formState.errors.email.message}</p>
+                  <select
+                    className={`auth-field-input ${registerForm.formState.errors.country ? "error" : ""}`}
+                    defaultValue=""
+                    {...registerForm.register("country")}
+                  >
+                    <option value="" disabled>Select Country</option>
+                    <option value="US">United States 🇺🇸</option>
+                    <option value="IN">India 🇮🇳</option>
+                    <option value="GB">United Kingdom 🇬🇧</option>
+                    <option value="CA">Canada 🇨🇦</option>
+                    <option value="AU">Australia 🇦🇺</option>
+                    <option value="AE">UAE 🇦🇪</option>
+                    <option value="PK">Pakistan 🇵🇰</option>
+                  </select>
+                  {registerForm.formState.errors.country && (
+                    <p className="auth-field-error">{registerForm.formState.errors.country.message}</p>
                   )}
                 </div>
                 <div>
@@ -572,25 +598,31 @@ export default function AuthForm({ mode }: AuthFormProps) {
                   <input
                     id="reg-mobileNumber"
                     type="tel"
-                    placeholder="+1 555-0199"
-                    className="auth-field-input"
+                    placeholder="e.g. 03281298871"
+                    className={`auth-field-input ${registerForm.formState.errors.mobileNumber ? "error" : ""}`}
                     {...registerForm.register("mobileNumber")}
                   />
+                  {registerForm.formState.errors.mobileNumber && (
+                    <p className="auth-field-error">{registerForm.formState.errors.mobileNumber.message}</p>
+                  )}
                 </div>
               </div>
 
-              {/* Country */}
+              {/* Email */}
               <div className="auth-grid-1">
-                <label className="auth-field-label">Country</label>
-                <select className="auth-field-input" defaultValue="US" {...registerForm.register("country")}>
-                  <option value="US">United States 🇺🇸</option>
-                  <option value="IN">India 🇮🇳</option>
-                  <option value="GB">United Kingdom 🇬🇧</option>
-                  <option value="CA">Canada 🇨🇦</option>
-                  <option value="AU">Australia 🇦🇺</option>
-                  <option value="AE">UAE 🇦🇪</option>
-                  <option value="PK">Pakistan 🇵🇰</option>
-                </select>
+                <label className="auth-field-label">
+                  Enter Your Email<span>*</span>
+                </label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  placeholder="you@example.com"
+                  className={`auth-field-input ${registerForm.formState.errors.email ? "error" : ""}`}
+                  {...registerForm.register("email")}
+                />
+                {registerForm.formState.errors.email && (
+                  <p className="auth-field-error">{registerForm.formState.errors.email.message}</p>
+                )}
               </div>
 
               {/* ── Account Information ──────────────────── */}
@@ -714,13 +746,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
               >
                 {registerLoading ? "Creating Account…" : "Create Account"}
               </button>
-
-              <div className="auth-or">Or Login With</div>
-              <div className="auth-social">
-                <button type="button" className="auth-social-btn google" title="Google">G</button>
-                <button type="button" className="auth-social-btn facebook" title="Facebook">f</button>
-                <button type="button" className="auth-social-btn twitter" title="Twitter">𝕏</button>
-              </div>
             </form>
           </div>
         )}
