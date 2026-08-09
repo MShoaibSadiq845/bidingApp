@@ -82,13 +82,13 @@ export default function SellCarForm() {
       formData.append("engineSize", data.engineSize || "");
       formData.append("paint", data.paint);
       formData.append("hasGccSpecs", data.hasGccSpecs || "");
-      formData.append("description", data.features || "No description provided"); // Map features to description
+      formData.append("description", data.features || "No description provided");
       formData.append("accidentHistory", data.accidentHistory || "");
       formData.append("serviceHistory", data.serviceHistory || "");
       formData.append("isModified", data.isModified);
       formData.append("startingPrice", data.maxBid);
-      formData.append("category", "sedan"); // Default category as it's required by backend schema
-      formData.append("title", `${data.year} ${data.make} ${data.model}`); // Generate title
+      formData.append("category", "sedan");
+      formData.append("title", `${data.year} ${data.make} ${data.model}`);
 
       // Append the actual file
       formData.append("photo", data.photo[0]);
@@ -121,7 +121,7 @@ export default function SellCarForm() {
       <div className="mb-10">
         <h1 className="text-4xl font-extrabold mb-4 font-sans tracking-tight">Tell us about your car</h1>
         <p className="text-sm text-gray-600 leading-relaxed max-w-3xl mb-4">
-          Please give us some basics about yourself and car you'd like to sell . We'll also need details about the car's title status as well as 50 photos that highlight the car's exterior and interior condition.
+          Please give us some basics about yourself and car you'd like to sell . We'll also need details about the car's title status as well as photos that highlight the car's exterior and interior condition.
         </p>
         <p className="text-sm text-gray-600 leading-relaxed max-w-3xl">
           We'll respond to your application within a business day, and we work with you to build a custom and professional listing and get the auction live.
@@ -216,39 +216,33 @@ export default function SellCarForm() {
             </div>
             <div>
               <label className="block text-sm font-semibold mb-1">Year*</label>
-              <select {...register("year")} className={`w-full p-2.5 border rounded-sm outline-none focus:border-blue-500 bg-white ${errors.year ? 'border-red-500' : 'border-gray-300'}`}>
-                <option value="">Select Year</option>
-                <option value="2024">2024</option>
-                <option value="2023">2023</option>
-                <option value="2022">2022</option>
-                <option value="2021">2021</option>
-                <option value="2020">2020</option>
-              </select>
+              <input
+                type="text"
+                placeholder="e.g. 2024"
+                {...register("year")}
+                className={`w-full p-2.5 border rounded-sm outline-none focus:border-blue-500 bg-white ${errors.year ? 'border-red-500' : 'border-gray-300'}`}
+              />
               {errors.year && <p className="text-red-500 text-xs mt-1">{errors.year.message}</p>}
             </div>
 
             <div>
               <label className="block text-sm font-semibold mb-1">Make*</label>
-              <select {...register("make")} className={`w-full p-2.5 border rounded-sm outline-none focus:border-blue-500 bg-white ${errors.make ? 'border-red-500' : 'border-gray-300'}`}>
-                <option value="">Select Make</option>
-                <option value="Audi">Audi</option>
-                <option value="BMW">BMW</option>
-                <option value="Mercedes">Mercedes</option>
-                <option value="Toyota">Toyota</option>
-                <option value="Honda">Honda</option>
-              </select>
+              <input
+                type="text"
+                placeholder="e.g. Audi, BMW"
+                {...register("make")}
+                className={`w-full p-2.5 border rounded-sm outline-none focus:border-blue-500 bg-white ${errors.make ? 'border-red-500' : 'border-gray-300'}`}
+              />
               {errors.make && <p className="text-red-500 text-xs mt-1">{errors.make.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-semibold mb-1">Model*</label>
-              <select {...register("model")} className={`w-full p-2.5 border rounded-sm outline-none focus:border-blue-500 bg-white ${errors.model ? 'border-red-500' : 'border-gray-300'}`}>
-                <option value="">All Models</option>
-                <option value="Q3">Q3</option>
-                <option value="A4">A4</option>
-                <option value="X5">X5</option>
-                <option value="C-Class">C-Class</option>
-                <option value="Camry">Camry</option>
-              </select>
+              <input
+                type="text"
+                placeholder="e.g. A4, X5"
+                {...register("model")}
+                className={`w-full p-2.5 border rounded-sm outline-none focus:border-blue-500 bg-white ${errors.model ? 'border-red-500' : 'border-gray-300'}`}
+              />
               {errors.model && <p className="text-red-500 text-xs mt-1">{errors.model.message}</p>}
             </div>
 
@@ -263,12 +257,12 @@ export default function SellCarForm() {
             </div>
             <div>
               <label className="block text-sm font-semibold mb-1">Engine size</label>
-              <select {...register("engineSize")} className="w-full p-2.5 border border-gray-300 rounded-sm outline-none focus:border-blue-500 bg-white">
-                <option value="">Select</option>
-                <option value="2.0L">2.0L</option>
-                <option value="3.0L">3.0L</option>
-                <option value="V8">V8</option>
-              </select>
+              <input
+                type="text"
+                placeholder="e.g. 2.0L Turbo, V8"
+                {...register("engineSize")}
+                className="w-full p-2.5 border border-gray-300 rounded-sm outline-none focus:border-blue-500 bg-white"
+              />
             </div>
 
             <div>
