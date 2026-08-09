@@ -26,7 +26,7 @@ const registerSchema = yup.object({
     .string()
     .test("mobile-validation", function (value) {
       const { country } = this.parent;
-      if (!value) return true; // Optional if left empty, but if provided, validate against country
+      if (!value) return true;
 
       if (!country) {
         return this.createError({ message: "Please select a country before entering a mobile number" });
@@ -35,7 +35,6 @@ const registerSchema = yup.object({
       const cleanVal = value.replace(/[\s-+]/g, "");
 
       if (country === "PK") {
-        // Pakistan: 11 digits starting with 03 (e.g., 03281298871) or 12 digits with 92
         const isValidPk = /^(?:03\d{9}|92\d{10}|3\d{9})$/.test(cleanVal);
         if (!isValidPk) {
           return this.createError({
@@ -43,7 +42,6 @@ const registerSchema = yup.object({
           });
         }
       } else if (country === "IN") {
-        // India: 10 digits starting with 6-9
         const isValidIn = /^[6-9]\d{9}$/.test(cleanVal);
         if (!isValidIn) {
           return this.createError({
@@ -51,28 +49,24 @@ const registerSchema = yup.object({
           });
         }
       } else if (country === "US" || country === "CA") {
-        // North America: 10 digits
         if (!/^\d{10,11}$/.test(cleanVal)) {
           return this.createError({
             message: "Invalid North American phone number (must be 10-11 digits).",
           });
         }
       } else if (country === "GB") {
-        // UK: 10-11 digits
         if (!/^\d{10,11}$/.test(cleanVal)) {
           return this.createError({
             message: "Invalid UK phone number (must be 10-11 digits).",
           });
         }
       } else if (country === "AU") {
-        // Australia: 9-10 digits
         if (!/^\d{9,10}$/.test(cleanVal)) {
           return this.createError({
             message: "Invalid Australian phone number.",
           });
         }
       } else if (country === "AE") {
-        // UAE: 9-12 digits
         if (!/^\d{9,12}$/.test(cleanVal)) {
           return this.createError({
             message: "Invalid UAE phone number.",
@@ -179,7 +173,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <>
       <style>{`
-        /* ─── Page layout ──────────────────────────── */
         .auth-wrap {
           width: 100%;
           background: #f7f9fc;
@@ -188,8 +181,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           flex-direction: column;
           align-items: center;
         }
-
-        /* ─── Toggle pill ──────────────────────────── */
         .auth-tabs {
           display: inline-flex;
           border-radius: 30px;
@@ -217,8 +208,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
         .auth-tab-btn:not(.active):hover {
           background: #eef2ff;
         }
-
-        /* ─── Card ─────────────────────────────────── */
         .auth-card {
           width: 100%;
           max-width: 760px;
@@ -231,8 +220,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           .auth-card { padding: 28px 20px; }
           .auth-tab-btn { padding: 10px 28px; }
         }
-
-        /* ─── Card title ───────────────────────────── */
         .auth-card-title {
           font-size: 1.35rem;
           font-weight: 800;
@@ -252,8 +239,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           font-weight: 700;
           text-decoration: underline;
         }
-
-        /* ─── Section label ────────────────────────── */
         .auth-section-label {
           font-size: 0.88rem;
           font-weight: 800;
@@ -263,8 +248,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           border-bottom: 2px solid #D9E6FC;
           font-family: 'Lato', sans-serif;
         }
-
-        /* ─── Form grid ────────────────────────────── */
         .auth-grid-2 {
           display: grid;
           grid-template-columns: 1fr 1fr;
@@ -277,8 +260,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
         @media (max-width: 560px) {
           .auth-grid-2 { grid-template-columns: 1fr; }
         }
-
-        /* ─── Label + input ────────────────────────── */
         .auth-field-label {
           display: block;
           font-size: 0.78rem;
@@ -331,8 +312,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           display: flex;
         }
         .auth-pw-eye:hover { color: #2E3D83; }
-
-        /* ─── Username row ─────────────────────────── */
         .auth-username-row {
           display: flex;
           gap: 12px;
@@ -358,8 +337,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           background: #2E3D83;
           color: #fff;
         }
-
-        /* ─── Checkbox row ─────────────────────────── */
         .auth-checkbox-row {
           display: flex;
           align-items: center;
@@ -376,8 +353,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           flex-shrink: 0;
         }
         .auth-checkbox-row a { color: #2E3D83; font-weight: 700; }
-
-        /* ─── Remember + forgot row ────────────────── */
         .auth-remember-row {
           display: flex;
           align-items: center;
@@ -393,8 +368,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
         }
         .auth-remember-row input { accent-color: #2E3D83; cursor: pointer; }
         .auth-forgot { color: #2E3D83; font-weight: 600; text-decoration: underline; font-size: 0.8rem; }
-
-        /* ─── Submit button ────────────────────────── */
         .auth-submit-btn {
           width: 100%;
           background: #2E3D83;
@@ -419,8 +392,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           cursor: not-allowed;
           transform: none;
         }
-
-        /* ─── Captcha placeholder ──────────────────── */
         .auth-captcha {
           border: 1.5px solid #d1d5db;
           border-radius: 6px;
@@ -437,7 +408,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
       `}</style>
 
       <div className="auth-wrap">
-        {/* Toggle Tabs */}
         <div className="auth-tabs" role="tablist">
           <button
             role="tab"
@@ -457,7 +427,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </button>
         </div>
 
-        {/* ══ LOGIN FORM ══════════════════════════════════════════════════════════ */}
         {mode === "login" && (
           <div className="auth-card">
             <h2 className="auth-card-title">Log In</h2>
@@ -473,7 +442,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </p>
 
             <form onSubmit={loginForm.handleSubmit(onLogin, onInvalidLogin)} noValidate>
-              {/* Email */}
               <div className="auth-grid-1">
                 <label className="auth-field-label">
                   Enter Your Email<span>*</span>
@@ -490,7 +458,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 )}
               </div>
 
-              {/* Password */}
               <div className="auth-grid-1">
                 <label className="auth-field-label">
                   Password<span>*</span>
@@ -517,7 +484,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 )}
               </div>
 
-              {/* Remember + Forgot */}
               <div className="auth-remember-row">
                 <label className="left" style={{ cursor: "pointer" }}>
                   <input type="checkbox" id="remember-me" {...loginForm.register("rememberMe")} />
@@ -543,7 +509,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </div>
         )}
 
-        {/* ══ REGISTER FORM ═══════════════════════════════════════════════════════ */}
         {mode === "register" && (
           <div className="auth-card">
             <h2 className="auth-card-title">Register</h2>
@@ -559,10 +524,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </p>
 
             <form onSubmit={registerForm.handleSubmit(onRegister, onInvalidRegister)} noValidate>
-              {/* ── Personal Information ─────────────────── */}
               <p className="auth-section-label">Personal Information</p>
 
-              {/* Full Name */}
               <div className="auth-grid-1">
                 <label className="auth-field-label">
                   Enter Your Full Name<span>*</span>
@@ -579,7 +542,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 )}
               </div>
 
-              {/* Country + Phone */}
               <div className="auth-grid-2">
                 <div>
                   <label className="auth-field-label">
@@ -618,7 +580,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 </div>
               </div>
 
-              {/* Email */}
               <div className="auth-grid-1">
                 <label className="auth-field-label">
                   Enter Your Email<span>*</span>
@@ -635,10 +596,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 )}
               </div>
 
-              {/* ── Account Information ──────────────────── */}
               <p className="auth-section-label" style={{ marginTop: "8px" }}>Account Information</p>
 
-              {/* Username + Check */}
               <div className="auth-username-row">
                 <div>
                   <label className="auth-field-label">
@@ -660,7 +619,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 </button>
               </div>
 
-              {/* Password + Confirm */}
               <div className="auth-grid-2">
                 <div>
                   <label className="auth-field-label">
@@ -714,7 +672,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 </div>
               </div>
 
-              {/* reCAPTCHA placeholder */}
               <div className="auth-captcha-wrap">
                 <div className="auth-captcha">
                   <input type="checkbox" id="not-robot" {...registerForm.register("recaptcha")} />
@@ -730,7 +687,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 )}
               </div>
 
-              {/* Terms */}
               <div className="auth-checkbox-row">
                 <input
                   type="checkbox"
