@@ -4,7 +4,7 @@
   "description": "NestJS Bidding App Backend",
   "main": "dist/main.js",
   "scripts": {
-    "build": "npx tsc",
+    "build": "tsc",
     "start": "node dist/main.js"
   },
   "dependencies": {
