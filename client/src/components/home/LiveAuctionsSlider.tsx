@@ -39,7 +39,7 @@ export default function LiveAuctionsSlider() {
       {/* Tabs */}
       <div className="border-b border-white/20 mb-10 flex justify-start">
         <button className="font-['Lato'] font-semibold text-[16px] text-white pb-3 border-b-2 border-amber-400 px-2">
-          Live Auctions ({cars?.length || 0})
+          Live Auctions ({isLoading ? "..." : cars?.length || 0})
         </button>
       </div>
 
@@ -47,7 +47,18 @@ export default function LiveAuctionsSlider() {
       {isLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="bg-white/10 animate-pulse rounded-lg h-[340px]"></div>
+            <div key={n} className="bg-white/10 animate-pulse rounded-lg h-[380px] p-4 flex flex-col justify-between space-y-4 border border-white/5 shadow-inner">
+              <div className="flex justify-between items-center">
+                <div className="w-16 h-5 bg-white/20 rounded"></div>
+                <div className="w-8 h-8 rounded-full bg-white/20"></div>
+              </div>
+              <div className="w-3/4 h-5 bg-white/20 rounded mx-auto"></div>
+              <div className="w-full h-[150px] bg-white/20 rounded-md"></div>
+              <div className="space-y-2">
+                <div className="w-full h-10 bg-white/20 rounded"></div>
+                <div className="w-full h-10 bg-white/30 rounded"></div>
+              </div>
+            </div>
           ))}
         </div>
       )}

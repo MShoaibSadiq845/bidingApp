@@ -7,8 +7,31 @@ import { useToggleWishlistMutation } from "@/store/services/apiSlice";
 import { Heart } from "lucide-react";
 import toast from "react-hot-toast";
 
-export default function AuctionCard({ car }: { car: any }) {
+export default function AuctionCard({ car, isLoading }: { car?: any; isLoading?: boolean }) {
   const [toggleWishlist] = useToggleWishlistMutation();
+
+  // If loading or car data is not passed yet, render an animated skeleton card
+  if (isLoading || !car) {
+    return (
+      <div className="w-full bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col md:flex-row items-center justify-between gap-6 animate-pulse">
+        {/* Skeleton Image */}
+        <div className="w-full md:w-[220px] h-[140px] bg-gray-200 rounded-lg shrink-0"></div>
+
+        {/* Skeleton Middle Info */}
+        <div className="flex-1 space-y-3 w-full">
+          <div className="h-6 bg-gray-200 rounded w-3/4"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          <div className="h-4 bg-gray-200 rounded w-full"></div>
+        </div>
+
+        {/* Skeleton Right Actions & Pricing */}
+        <div className="w-full md:w-[220px] space-y-3 pt-3 md:pt-0 md:pl-6 border-t md:border-t-0 md:border-l border-gray-100">
+          <div className="h-8 bg-gray-200 rounded w-full"></div>
+          <div className="h-10 bg-gray-200 rounded w-full"></div>
+        </div>
+      </div>
+    );
+  }
 
   const handleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();

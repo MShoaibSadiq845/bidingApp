@@ -46,7 +46,15 @@ export default function AuctionDetailPage({ params }: { params: Promise<{ id: st
 
   const photos = car.photos && car.photos.length > 0 ? car.photos : ["https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800"];
   const mainPhoto = photos[selectedPhotoIndex] || photos[0];
-  const isWinner = user && (car.winnerId?._id === user._id || car.winnerId === user._id);
+
+  // Check if the auction has officially ended
+  const isAuctionEnded = car.status === "ended" || car.status === "sold" || car.status === "completed";
+
+  // Identify the winner via winnerId or fall back to the highest bidder in the bids array
+  const highestBidderId = car.winnerId?._id || car.winnerId || (car.bids && car.bids.length > 0 ? (car.bids[0].userId?._id || car.bids[0].userId) : null);
+
+  // Winner status is true ONLY if the auction has ended AND the logged-in user matches the highest bidder
+  const isWinner = isAuctionEnded && user && highestBidderId === user._id;
 
   // Check if this car is in the user's wishlist
   const isInWishlist = wishlistData
@@ -88,14 +96,13 @@ export default function AuctionDetailPage({ params }: { params: Promise<{ id: st
           title={isInWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
         >
           <Heart
-            className={`w-6 h-6 transition-all ${
-              isInWishlist ? "fill-red-500 text-red-400 scale-110" : ""
-            }`}
+            className={`w-6 h-6 transition-all ${isInWishlist ? "fill-red-500 text-red-400 scale-110" : ""
+              }`}
           />
         </button>
       </div>
 
-      {/* Winner Banner if current user won */}
+      {/* Winner Banner if current user won and auction has ended */}
       {isWinner && (
         <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-5 rounded-xl shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
@@ -133,11 +140,10 @@ export default function AuctionDetailPage({ params }: { params: Promise<{ id: st
             <div
               key={idx}
               onClick={() => setSelectedPhotoIndex(idx)}
-              className={`relative h-[110px] md:h-[140px] rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${
-                selectedPhotoIndex === idx
-                  ? "border-[#2E3D83] shadow-md scale-[1.02]"
-                  : "border-transparent opacity-75 hover:opacity-100"
-              }`}
+              className={`relative h-[110px] md:h-[140px] rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${selectedPhotoIndex === idx
+                ? "border-[#2E3D83] shadow-md scale-[1.02]"
+                : "border-transparent opacity-75 hover:opacity-100"
+                }`}
             >
               <Image src={img} alt={`Thumbnail ${idx + 1}`} fill className="object-cover" />
             </div>

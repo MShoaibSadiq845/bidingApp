@@ -40,6 +40,7 @@ export default function SellCarForm() {
     handleSubmit,
     setValue,
     watch,
+    reset, // Added reset here
     formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
@@ -108,7 +109,11 @@ export default function SellCarForm() {
 
       const result = await response.json();
       toast.success("🎉 Car listed for auction successfully!", { id: tid });
-      router.push(`/auctions/${result._id}`);
+
+      // Clear the form fields back to default values
+      reset();
+
+      // router.push(`/auctions/${result._id}`);
     } catch (err: any) {
       toast.error(err.message || "Failed to create car auction. Please try again.", { id: tid });
     } finally {
