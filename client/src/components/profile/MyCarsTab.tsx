@@ -5,6 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useGetMyCarsQuery } from "@/store/services/apiSlice";
 import { PlusCircle } from "lucide-react";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+
+function MyCarsLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[400px] w-full py-12 space-y-2">
+      <LoadingSpinner size="lg" />
+      <span className="text-xs font-semibold text-gray-500 animate-pulse">Loading Uploaded Cars...</span>
+    </div>
+  );
+}
 
 export default function MyCarsTab() {
   const { data: myCars, isLoading } = useGetMyCarsQuery(undefined);
@@ -24,7 +34,7 @@ export default function MyCarsTab() {
         </Link>
       </div>
 
-      {isLoading && <div className="bg-gray-100 animate-pulse h-48 rounded-xl"></div>}
+      {isLoading && <MyCarsLoading />}
 
       {!isLoading && (!myCars || myCars.length === 0) && (
         <div className="text-center py-12 bg-gray-50 border border-gray-200 rounded-xl">

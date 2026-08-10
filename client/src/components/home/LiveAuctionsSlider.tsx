@@ -6,6 +6,16 @@ import Link from "next/link";
 import { useGetCarsQuery, useToggleWishlistMutation } from "@/store/services/apiSlice";
 import { Heart } from "lucide-react";
 import toast from "react-hot-toast";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+
+function LiveAuctionsLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[300px] w-full py-12 space-y-2">
+      <LoadingSpinner size="lg" />
+      <span className="text-xs font-semibold text-white/85 animate-pulse">Loading Live Auctions...</span>
+    </div>
+  );
+}
 
 export default function LiveAuctionsSlider() {
   const { data: cars, isLoading, isFetching, isError } = useGetCarsQuery({ status: "active" });
@@ -44,25 +54,8 @@ export default function LiveAuctionsSlider() {
         </button>
       </div>
 
-      {/* Loading Skeletons */}
-      {showLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="bg-white/10 animate-pulse rounded-lg h-[380px] p-4 flex flex-col justify-between space-y-4 border border-white/5 shadow-inner">
-              <div className="flex justify-between items-center">
-                <div className="w-16 h-5 bg-white/20 rounded"></div>
-                <div className="w-8 h-8 rounded-full bg-white/20"></div>
-              </div>
-              <div className="w-3/4 h-5 bg-white/20 rounded mx-auto"></div>
-              <div className="w-full h-[150px] bg-white/20 rounded-md"></div>
-              <div className="space-y-2">
-                <div className="w-full h-10 bg-white/20 rounded"></div>
-                <div className="w-full h-10 bg-white/30 rounded"></div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Loading State */}
+      {showLoading && <LiveAuctionsLoading />}
 
       {isError && (
         <div className="text-center py-10 text-red-300">

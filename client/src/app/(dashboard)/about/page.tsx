@@ -1,11 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Trophy, Star, Users, History, Calendar, CheckCircle } from "lucide-react";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
-export default function AboutPage() {
+function AboutLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[400px] w-full py-20 space-y-2">
+      <LoadingSpinner size="lg" />
+      <span className="text-xs font-semibold text-gray-500 animate-pulse">Loading About Us...</span>
+    </div>
+  );
+}
+
+function AboutContent() {
   const stats = [
     { value: "10K+", label: "Luxury Cars Auctioned", icon: <Trophy className="w-6 h-6 text-amber-400" /> },
     { value: "99.8%", label: "Happy Buyers", icon: <Star className="w-6 h-6 text-amber-400" /> },
@@ -167,5 +177,13 @@ export default function AboutPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function AboutPage() {
+  return (
+    <Suspense fallback={<AboutLoading />}>
+      <AboutContent />
+    </Suspense>
   );
 }

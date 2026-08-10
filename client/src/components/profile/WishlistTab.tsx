@@ -6,6 +6,16 @@ import Link from "next/link";
 import { useGetWishlistQuery, useToggleWishlistMutation } from "@/store/services/apiSlice";
 import { Heart } from "lucide-react";
 import toast from "react-hot-toast";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+
+function WishlistLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[400px] w-full py-12 space-y-2">
+      <LoadingSpinner size="lg" />
+      <span className="text-xs font-semibold text-gray-500 animate-pulse">Loading Wishlist...</span>
+    </div>
+  );
+}
 
 export default function WishlistTab() {
   const { data: wishlist, isLoading } = useGetWishlistQuery(undefined);
@@ -29,7 +39,7 @@ export default function WishlistTab() {
         <div className="w-[40px] h-[3px] bg-[#2E3D83] rounded mt-1"></div>
       </div>
 
-      {isLoading && <div className="bg-gray-100 animate-pulse h-48 rounded-xl"></div>}
+      {isLoading && <WishlistLoading />}
 
       {!isLoading && (!wishlist || wishlist.length === 0) && (
         <div className="text-center py-12 bg-gray-50 border border-gray-200 rounded-xl">

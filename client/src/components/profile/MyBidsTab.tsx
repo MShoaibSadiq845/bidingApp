@@ -5,6 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useGetUserBidsQuery } from "@/store/services/apiSlice";
 import { Trophy, CreditCard, TrendingUp, TrendingDown, Star } from "lucide-react";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+
+function MyBidsLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[400px] w-full py-12 space-y-2">
+      <LoadingSpinner size="lg" />
+      <span className="text-xs font-semibold text-gray-500 animate-pulse">Loading Bids & Auctions...</span>
+    </div>
+  );
+}
 
 function getBidStatus(car: any, isHighestBidder: boolean) {
   const ended = car.status !== "active";
@@ -24,13 +34,7 @@ export default function MyBidsTab() {
         <div className="w-[40px] h-[3px] bg-[#2E3D83] rounded mt-1" />
       </div>
 
-      {isLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-gray-100 animate-pulse rounded-xl h-64" />
-          ))}
-        </div>
-      )}
+      {isLoading && <MyBidsLoading />}
 
       {!isLoading && (!userBids || userBids.length === 0) && (
         <div className="text-center py-12 bg-gray-50 border border-gray-200 rounded-xl">

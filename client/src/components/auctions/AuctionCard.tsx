@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Heart } from "lucide-react";
 
 interface AuctionCar {
   _id: string;
@@ -18,9 +19,10 @@ interface AuctionCar {
 
 interface AuctionCardProps {
   car: AuctionCar;
+  onWishlist?: (carId: string, e: React.MouseEvent) => void;
 }
 
-export default function AuctionCard({ car }: AuctionCardProps) {
+export default function AuctionCard({ car, onWishlist }: AuctionCardProps) {
   const imageUrl =
     Array.isArray(car.photos) && car.photos.length > 0
       ? car.photos[0]
@@ -30,52 +32,63 @@ export default function AuctionCard({ car }: AuctionCardProps) {
   const currentPrice = car.currentBid ?? car.startingPrice ?? 0;
 
   return (
-    <article className="bg-white rounded-xl overflow-hidden text-gray-900 shadow-sm border border-gray-200 flex flex-col justify-between group hover:shadow-lg transition-all duration-300">
-      <div className="p-4 pb-0 flex items-center justify-between">
-        <div className="bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-sm uppercase tracking-wider">
-          {statusLabel}
-        </div>
-      </div>
+    <article className="bg-white rounded-xl overflow-hidden text-gray-900 shadow-sm border border-gray-200 p-4 flex flex-col md:flex-row items-center justify-between gap-6 hover:shadow-md transition-all duration-300">
 
-      <div className="relative h-[230px] w-full overflow-hidden">
-        <Image
-          src={imageUrl}
-          alt={car.title}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <div className="absolute top-4 left-4 bg-red-600 text-white text-[11px] font-semibold uppercase tracking-[0.18em] px-3 py-1 rounded-full shadow-lg">
-          {statusLabel}
-        </div>
-      </div>
-
-      <div className="px-5 py-4 space-y-4">
-        <div className="text-center">
-          <h3 className="font-['Lato'] text-xl font-extrabold text-slate-900 line-clamp-1">
-            {car.title}
-          </h3>
+      {/* Left Section: Image + Title/Description */}
+      <div className="flex flex-col sm:flex-row items-start gap-4 w-full md:w-3/5">
+        <div className="relative h-[160px] w-full sm:w-[220px] shrink-0 rounded-lg overflow-hidden bg-gray-100">
+          <div className="absolute top-2 left-2 z-10 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">
+            {statusLabel}
+          </div>
+          <Image
+            src={imageUrl}
+            alt={car.title}
+            fill
+            className="object-cover transition-transform duration-500 hover:scale-105"
+          />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-            <p className="text-slate-900 font-bold text-lg">${currentPrice.toLocaleString()}</p>
-            <p className="text-slate-500 text-[11px] uppercase tracking-[0.24em] mt-2">
-              {car.currentBid ? 'Current Bid' : 'Starting Price'}
+        <div className="flex flex-col justify-between h-full space-y-2 py-1">
+          <div>
+            <h3 className="font-['Lato'] text-lg font-bold text-slate-900 line-clamp-1">
+              {car.title}
+            </h3>
+            {/* Stars rating placeholder */}
+            <div className="flex text-amber-400 text-xs my-1 space-x-0.5">
+              {"★".repeat(5)}
+            </div>
+            <p className="text-gray-500 text-xs line-clamp-2 mt-1">
+              Lorem ipsum dolor sit amet consectetur. Eget amet aenean sed nunc. Malesuada dignissim viverra praesent aenean nulla.
             </p>
           </div>
-          <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-            <p className="text-emerald-600 font-semibold capitalize">{car.category || 'Sedan'}</p>
-            <p className="text-slate-500 text-[11px] mt-2">{car.year || '2024'} Model</p>
-          </div>
+          <Link
+            href={`/auctions/${car._id}`}
+            className="text-xs font-semibold text-[#2E3D83] hover:underline inline-block mt-2"
+          >
+            View Details...
+          </Link>
+        </div>
+      </div>
+
+      {/* Right Section: Pricing, Bids & Action Button */}
+      <div className="flex flex-col sm:flex-row items-center justify-end gap-6 w-full md:w-2/5 border-t sm:border-t-0 pt-4 sm:pt-0 border-gray-100">
+        <div className="text-left sm:text-right space-y-1">
+          <p className="text-[#2E3D83] font-extrabold text-lg">${currentPrice.toLocaleString()}</p>
+          <p className="text-gray-400 text-[11px]">Current Bid</p>
+          <p className="text-gray-600 text-xs font-medium pt-2">04:00pm 03 Jan 2023</p>
+          <p className="text-gray-400 text-[10px]">End Time</p>
         </div>
 
-        <Link
-          href={`/auctions/${car._id}`}
-          className="block rounded-2xl bg-[#2E3D83] py-3 text-center text-sm font-semibold text-white transition hover:bg-[#1f2d5d]"
-        >
-          View Details
-        </Link>
+        <div className="w-full sm:w-auto">
+          <Link
+            href={`/auctions/${car._id}`}
+            className="block w-full sm:w-[140px] rounded-md border border-[#2E3D83] py-2 text-center text-xs font-bold text-[#2E3D83] hover:bg-[#2E3D83] hover:text-white transition"
+          >
+            Submit A Bid
+          </Link>
+        </div>
       </div>
+
     </article>
   );
 }

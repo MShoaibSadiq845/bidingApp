@@ -7,6 +7,16 @@ import { useAppDispatch } from "@/store/hooks";
 import { updateUser } from "@/store/slices/authSlice";
 import toast from "react-hot-toast";
 import { Camera, Upload } from "lucide-react";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+
+function PersonalInfoLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[300px] w-full py-12 space-y-2">
+      <LoadingSpinner size="lg" />
+      <span className="text-xs font-semibold text-gray-500 animate-pulse">Loading Personal Info...</span>
+    </div>
+  );
+}
 
 export default function PersonalInfoTab() {
   const { data: profile, isLoading } = useGetProfileQuery(undefined);
@@ -69,7 +79,7 @@ export default function PersonalInfoTab() {
   };
 
   if (isLoading) {
-    return <div className="bg-gray-100 animate-pulse h-48 rounded-xl"></div>;
+    return <PersonalInfoLoading />;
   }
 
   const currentAvatar = avatarPreview || profile?.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200";

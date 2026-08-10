@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useSubmitContactMutation } from "@/store/services/apiSlice";
 import toast from "react-hot-toast";
 import { Phone, Mail, MapPin, Send, MessageSquare } from "lucide-react";
-
+import Loading from "@/app/(dashboard)/loading";
 export default function ContactPage() {
   const [submitContact, { isLoading }] = useSubmitContactMutation();
 
@@ -39,7 +39,7 @@ export default function ContactPage() {
   return (
     <div className="w-full bg-[#F8FAFC] py-16 px-4 md:px-8">
       <div className="w-full max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
+
         {/* Left Column: Office Information */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-[#2E3D83] text-white p-8 rounded-2xl shadow-md space-y-6">
