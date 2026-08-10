@@ -10,6 +10,16 @@ import { useGetCarByIdQuery, useGetCarsQuery, useToggleWishlistMutation, useGetW
 import { Heart, CreditCard } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import toast from "react-hot-toast";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+
+function AuctionDetailLoading() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[500px] w-full py-12 space-y-3">
+      <LoadingSpinner size="lg" />
+      <span className="text-xs font-semibold text-gray-500 animate-pulse">Loading Auction Details...</span>
+    </div>
+  );
+}
 
 export default function AuctionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -26,8 +36,7 @@ export default function AuctionDetailPage({ params }: { params: Promise<{ id: st
   if (isLoading) {
     return (
       <div className="w-full max-w-[1280px] mx-auto py-16 px-4 md:px-8 space-y-6">
-        <div className="bg-gray-200 animate-pulse h-12 rounded-xl"></div>
-        <div className="bg-gray-200 animate-pulse h-96 rounded-xl"></div>
+        <AuctionDetailLoading />
       </div>
     );
   }
