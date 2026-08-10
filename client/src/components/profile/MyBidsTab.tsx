@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useGetUserBidsQuery } from "@/store/services/apiSlice";
+import { useSocket } from "@/hooks/useSocket";
 import { Trophy, CreditCard, TrendingUp, TrendingDown, Star } from "lucide-react";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
@@ -77,13 +78,55 @@ function getBidStatus(car: any, isHighestBidder: boolean) {
 }
 
 export default function MyBidsTab() {
-  const { data: userBids, isLoading } = useGetUserBidsQuery(undefined);
+  const { data: userBids, isLoading, refetch } = useGetUserBidsQuery(undefined);
+  const { socket, joinCarRoom, leaveCarRoom } = useSocket();
+
+  // Real-time Socket.IO synchronization for all active user-bid cars
+  useEffect(() => {
+    if (!userBids || userBids.length === 0) return;
+
+    const carIds = userBids.map((item: any) => item.car?._id).filter(Boolean);
+
+    // Join socket rooms for each car the user has bid on
+    carIds.forEach((id: string) => joinCarRoom(id));
+
+    if (socket) {
+      const handleBidUpdate = (newBid: any) => {
+        if (carIds.includes(newBid.carId)) {
+          refetch(); // Automatically refresh backend data & update UI state in real-time
+        }
+      };
+
+      const handleAuctionStateChange = (updatedCar: any) => {
+        const carId = updatedCar?._id || updatedCar?.carId;
+        if (carIds.includes(carId)) {
+          refetch();
+        }
+      };
+
+      socket.on("bid_updated", handleBidUpdate);
+      socket.on("auction_ended", handleAuctionStateChange);
+      socket.on("auction_started", handleAuctionStateChange);
+
+      return () => {
+        socket.off("bid_updated", handleBidUpdate);
+        socket.off("auction_ended", handleAuctionStateChange);
+        socket.off("auction_started", handleAuctionStateChange);
+        carIds.forEach((id: string) => leaveCarRoom(id));
+      };
+    }
+  }, [userBids, socket, joinCarRoom, leaveCarRoom, refetch]);
 
   return (
     <div className="w-full space-y-6">
-      <div className="border-b border-gray-200 pb-3">
-        <h2 className="font-['Lato'] font-bold text-[22px] text-[#2E3D83]">My Bids & Auctions</h2>
-        <div className="w-[40px] h-[3px] bg-[#2E3D83] rounded mt-1" />
+      <div className="border-b border-gray-200 pb-3 flex justify-between items-center">
+        <div>
+          <h2 className="font-['Lato'] font-bold text-[22px] text-[#2E3D83]">My Bids & Auctions</h2>
+          <div className="w-[40px] h-[3px] bg-[#2E3D83] rounded mt-1" />
+        </div>
+        <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" /> Live Socket Sync
+        </span>
       </div>
 
       {isLoading && <MyBidsLoading />}
@@ -159,7 +202,10 @@ export default function MyBidsTab() {
                         <span className="text-xs font-bold text-gray-700 uppercase">{car.status}</span>
                       </div>
                     )}
-
+                    <div className="text-right">
+                      <span className="text-[10px] text-gray-400 block mb-0.5 font-medium">Total Bids</span>
+                      <span className="font-extrabold text-sm text-gray-800 block">{totalBidsCount}</span>
+                    </div>
                   </div>
                 </div>
 
