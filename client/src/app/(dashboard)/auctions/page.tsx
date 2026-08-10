@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import AuctionCard from "@/components/auctions/AuctionCard";
 import FilterSidebar from "@/components/auctions/FilterSidebar";
 import { useGetCarsQuery } from "@/store/services/apiSlice";
+import Loading from "@/app/(dashboard)/loading";
 
 export default function AuctionsPage() {
   const searchParams = useSearchParams();
@@ -42,13 +43,7 @@ export default function AuctionsPage() {
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         {/* Left Column: Car Cards List */}
         <div className="flex-1 w-full space-y-4">
-          {isLoading && (
-            <div className="space-y-4">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="bg-gray-100 animate-pulse h-40 rounded-xl"></div>
-              ))}
-            </div>
-          )}
+          {isLoading && <Loading />}
 
           {isError && (
             <div className="text-center py-10 text-red-500 font-semibold">

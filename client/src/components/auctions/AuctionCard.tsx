@@ -37,38 +37,41 @@ export default function AuctionCard({ car }: AuctionCardProps) {
         </div>
       </div>
 
-      <h3 className="font-['Lato'] font-bold text-[18px] text-center text-gray-800 mt-2 px-4 line-clamp-1">
-        {car.title}
-      </h3>
-
-      <div className="relative w-full h-[180px] my-3 px-4">
+      <div className="relative h-[230px] w-full overflow-hidden">
         <Image
           src={imageUrl}
           alt={car.title}
           fill
-          className="object-cover rounded-md group-hover:scale-105 transition-transform duration-300"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
-      </div>
-
-      <div className="px-5 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between text-xs">
-        <div>
-          <span className="font-bold text-[15px] text-[#2E3D83] block">
-            ${currentPrice.toLocaleString()}
-          </span>
-          <span className="text-gray-500 text-[11px]">{car.currentBid ? "Current Bid" : "Starting Price"}</span>
-        </div>
-        <div className="text-right">
-          <span className="font-bold text-[13px] text-emerald-600 block capitalize">
-            {car.category || "Classic"}
-          </span>
-          <span className="text-gray-500 text-[11px]">{car.year || "N/A"} Model</span>
+        <div className="absolute top-4 left-4 bg-red-600 text-white text-[11px] font-semibold uppercase tracking-[0.18em] px-3 py-1 rounded-full shadow-lg">
+          {statusLabel}
         </div>
       </div>
 
-      <div className="p-4 pt-3">
+      <div className="px-5 py-4 space-y-4">
+        <div className="text-center">
+          <h3 className="font-['Lato'] text-xl font-extrabold text-slate-900 line-clamp-1">
+            {car.title}
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+            <p className="text-slate-900 font-bold text-lg">${currentPrice.toLocaleString()}</p>
+            <p className="text-slate-500 text-[11px] uppercase tracking-[0.24em] mt-2">
+              {car.currentBid ? 'Current Bid' : 'Starting Price'}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+            <p className="text-emerald-600 font-semibold capitalize">{car.category || 'Sedan'}</p>
+            <p className="text-slate-500 text-[11px] mt-2">{car.year || '2024'} Model</p>
+          </div>
+        </div>
+
         <Link
           href={`/auctions/${car._id}`}
-          className="w-full bg-[#2E3D83] hover:bg-[#202c61] text-white py-2.5 rounded font-semibold text-xs md:text-sm transition-colors text-center block shadow-sm"
+          className="block rounded-2xl bg-[#2E3D83] py-3 text-center text-sm font-semibold text-white transition hover:bg-[#1f2d5d]"
         >
           View Details
         </Link>
