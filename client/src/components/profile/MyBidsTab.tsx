@@ -85,21 +85,23 @@ export default function MyBidsTab() {
   useEffect(() => {
     if (!userBids || userBids.length === 0) return;
 
-    const carIds = userBids.map((item: any) => item.car?._id).filter(Boolean);
+    const carIds = userBids
+    .map((item: { car?: { _id?: string } }) => item.car?._id)
+    .filter((id): id is string => Boolean(id));
 
     // Join socket rooms for each car the user has bid on
     carIds.forEach((id: string) => joinCarRoom(id));
 
     if (socket) {
-      const handleBidUpdate = (newBid: any) => {
+      const handleBidUpdate = (newBid: { carId: string }) => {
         if (carIds.includes(newBid.carId)) {
           refetch(); // Automatically refresh backend data & update UI state in real-time
         }
       };
 
-      const handleAuctionStateChange = (updatedCar: any) => {
+      const handleAuctionStateChange = (updatedCar: { _id?: string; carId?: string }) => {
         const carId = updatedCar?._id || updatedCar?.carId;
-        if (carIds.includes(carId)) {
+        if (carId && carIds.includes(carId)) {
           refetch();
         }
       };
@@ -143,7 +145,7 @@ export default function MyBidsTab() {
 
       {!isLoading && userBids && userBids.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {userBids.map(({ car, myBidAmount, isHighestBidder }: any) => {
+          {userBids.map(({ car, myBidAmount, isHighestBidder }: { car: any; myBidAmount?: number; isHighestBidder?: boolean }) => {
             const status = getBidStatus(car, isHighestBidder);
             const isWon = car.status !== "active" && isHighestBidder;
             const photoUrl = car.photos?.[0] || "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800";

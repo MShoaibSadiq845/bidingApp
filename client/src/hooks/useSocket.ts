@@ -1,25 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 
 export interface NotificationPayload {
   type: 'bid_start' | 'new_bid' | 'bid_winner' | 'bid_ended';
   message: string;
-  data?: any;
+  data?: unknown;
 }
 
 export function useSocket() {
-  const socketRef = useRef<Socket | null>(null);
   const [notifications, setNotifications] = useState<NotificationPayload[]>([]);
 
-  useEffect(() => {
+  const socket = useMemo<Socket | null>(() => {
+    if (typeof window === 'undefined') return null;
     const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000';
-    const socket = io(socketUrl, {
+    return io(socketUrl, {
       transports: ['websocket', 'polling'],
     });
+  }, []);
 
-    socketRef.current = socket;
+  useEffect(() => {
+    if (!socket) return;
 
     socket.on('connect', () => {
       console.log('Connected to Socket.IO server:', socket.id);
@@ -33,18 +35,14 @@ export function useSocket() {
     return () => {
       socket.disconnect();
     };
-  }, []);
+  }, [socket]);
 
   const joinCarRoom = (carId: string) => {
-    if (socketRef.current) {
-      socketRef.current.emit('joinCar', { carId });
-    }
+    socket?.emit('joinCar', { carId });
   };
 
   const leaveCarRoom = (carId: string) => {
-    if (socketRef.current) {
-      socketRef.current.emit('leaveCar', { carId });
-    }
+    socket?.emit('leaveCar', { carId });
   };
 
   const clearNotification = (index: number) => {
@@ -52,7 +50,7 @@ export function useSocket() {
   };
 
   return {
-    socket: socketRef.current,
+    socket,
     notifications,
     joinCarRoom,
     leaveCarRoom,
