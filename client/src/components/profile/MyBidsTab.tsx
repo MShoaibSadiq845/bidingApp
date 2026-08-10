@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useGetUserBidsQuery } from "@/store/services/apiSlice";
 import { useSocket } from "@/hooks/useSocket";
+import { useAppSelector } from "@/store/hooks";
 import { Trophy, CreditCard, TrendingUp, TrendingDown, Star } from "lucide-react";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
@@ -96,25 +97,52 @@ function getBidStatus(car: CarItem, isHighestBidder: boolean) {
 }
 
 export default function MyBidsTab() {
-  const { data: userBids, isLoading, refetch } = useGetUserBidsQuery<UserBidItem[]>(undefined);
+  const { data: userBids, isLoading, refetch } = useGetUserBidsQuery(undefined);
   const { socket, joinCarRoom, leaveCarRoom } = useSocket();
+  const { user } = useAppSelector((s) => s.auth);
+  const userId = user?._id;
+
+  // Local copy of user bids to allow optimistic, immediate status updates
+  const [localBids, setLocalBids] = useState<UserBidItem[]>([]);
 
   // Real-time Socket.IO synchronization for all active user-bid cars
   useEffect(() => {
-    if (!userBids || userBids.length === 0) return;
+    const bidsArray = (userBids as UserBidItem[]) || [];
+    if (bidsArray.length === 0) return;
 
-    const carIds = userBids
-      .map((item) => item.car._id)
-      .filter((id): id is string => typeof id === 'string' && id.length > 0);
+    const carIds: string[] = bidsArray
+      .map((item: UserBidItem) => item.car?._id)
+      .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0);
+
+    // Keep a local copy for immediate UI updates
+    setLocalBids(bidsArray);
 
     // Join socket rooms for each car the user has bid on
     carIds.forEach((id: string) => joinCarRoom(id));
 
     if (socket) {
-      const handleBidUpdate = (newBid: { carId: string }) => {
-        if (carIds.includes(newBid.carId)) {
-          refetch(); // Automatically refresh backend data & update UI state in real-time
-        }
+      const handleBidUpdate = (newBid: { carId: string; bidderId?: string; amount?: number; winnerId?: string; currentBid?: number }) => {
+        if (!carIds.includes(newBid.carId)) return;
+
+        // Optimistically update local bid statuses so users see LEADING/OUTBID immediately
+        setLocalBids((prev) =>
+          prev.map((item) => {
+            if (item.car._id !== newBid.carId) return item;
+            const isHighest = Boolean(newBid.winnerId ? newBid.winnerId === userId : newBid.bidderId === userId);
+            return {
+              ...item,
+              isHighestBidder: isHighest,
+              myBidAmount: item.myBidAmount ?? item.myBidAmount,
+              car: {
+                ...item.car,
+                currentBid: newBid.currentBid ?? newBid.amount ?? item.car.currentBid,
+              },
+            };
+          })
+        );
+
+        // Also refresh authoritative data from the server (keeps counts, winnerId, etc.)
+        refetch();
       };
 
       const handleAuctionStateChange = (updatedCar: { _id?: string; carId?: string }) => {
@@ -137,6 +165,9 @@ export default function MyBidsTab() {
     }
   }, [userBids, socket, joinCarRoom, leaveCarRoom, refetch]);
 
+  const typedUserBids = (userBids as UserBidItem[]) || [];
+  const displayBids = localBids.length > 0 ? localBids : typedUserBids;
+
   return (
     <div className="w-full space-y-6">
       <div className="border-b border-gray-200 pb-3 flex justify-between items-center">
@@ -144,14 +175,12 @@ export default function MyBidsTab() {
           <h2 className="font-['Lato'] font-bold text-[22px] text-[#2E3D83]">My Bids & Auctions</h2>
           <div className="w-[40px] h-[3px] bg-[#2E3D83] rounded mt-1" />
         </div>
-        <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" /> Live Socket Sync
-        </span>
+
       </div>
 
       {isLoading && <MyBidsLoading />}
 
-      {!isLoading && (!userBids || userBids.length === 0) && (
+      {!isLoading && typedUserBids.length === 0 && (
         <div className="text-center py-12 bg-gray-50 border border-gray-200 rounded-xl">
           <Trophy className="w-10 h-10 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-600 text-sm">You haven&apos;t placed any bids yet.</p>
@@ -161,11 +190,14 @@ export default function MyBidsTab() {
         </div>
       )}
 
-      {!isLoading && userBids && userBids.length > 0 && (
+      {!isLoading && typedUserBids.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {userBids.map(({ car, myBidAmount, isHighestBidder }: UserBidItem) => {
-            const status = getBidStatus(car ?? {}, Boolean(isHighestBidder));
-            const isWon = car?.status !== "active" && Boolean(isHighestBidder);
+          {displayBids.map(({ car, myBidAmount, isHighestBidder }: UserBidItem) => {
+            if (!car || !car._id) return null;
+
+            const highestBidderBool = Boolean(isHighestBidder);
+            const status = getBidStatus(car, highestBidderBool);
+            const isWon = car?.status !== "active" && highestBidderBool;
             const photoUrl = car.photos?.[0] || "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800";
             const totalBidsCount = car.bids ? car.bids.length : (car.totalBids || 0);
 
@@ -190,7 +222,7 @@ export default function MyBidsTab() {
                   </h3>
 
                   <div className="relative w-full h-[130px] px-4 my-2">
-                    <Image src={photoUrl} alt={car.title} fill className="object-cover rounded-lg" />
+                    <Image src={photoUrl} alt={car.title || "Car image"} fill className="object-cover rounded-lg" />
                     {isWon && (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="bg-amber-500/90 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-lg">
@@ -206,7 +238,7 @@ export default function MyBidsTab() {
                       <span className="font-extrabold text-xs text-gray-900 block">${car.currentBid?.toLocaleString()}</span>
                       <span className="text-[10px] text-gray-500">Current Highest</span>
                     </div>
-                    <div className={`p-2 rounded-lg text-center ${isHighestBidder ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
+                    <div className={`p-2 rounded-lg text-center ${highestBidderBool ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
                       <span className="font-extrabold text-xs block">${myBidAmount?.toLocaleString()}</span>
                       <span className="text-[10px]">Your Bid</span>
                     </div>

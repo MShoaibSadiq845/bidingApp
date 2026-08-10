@@ -76,6 +76,9 @@ export class BidsService {
       bidderName,
       amount,
       createdAt: (bid as any).createdAt || new Date(),
+      // Include current winner + current bid so clients can update statuses in real-time
+      winnerId: car.winnerId ? car.winnerId.toString() : bidderId,
+      currentBid: car.currentBid,
     };
 
     // Emit real-time update via Socket.IO (wrapped so socket errors don't crash bid)
