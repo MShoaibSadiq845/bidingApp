@@ -69,7 +69,25 @@ function CountdownTimer({ endDate }: { endDate: string }) {
   );
 }
 
-function getBidStatus(car: any, isHighestBidder: boolean) {
+type CarItem = {
+  _id: string;
+  status?: string;
+  photos?: string[];
+  category?: string;
+  bids?: unknown[];
+  totalBids?: number;
+  title?: string;
+  currentBid?: number;
+  endDate?: string;
+};
+
+type UserBidItem = {
+  car: CarItem;
+  myBidAmount?: number;
+  isHighestBidder?: boolean;
+};
+
+function getBidStatus(car: CarItem, isHighestBidder: boolean) {
   const ended = car.status !== "active";
   if (!ended && isHighestBidder) return { label: "LEADING", color: "bg-emerald-500 text-white", icon: <TrendingUp className="w-3 h-3" /> };
   if (!ended && !isHighestBidder) return { label: "OUTBID", color: "bg-orange-500 text-white", icon: <TrendingDown className="w-3 h-3" /> };
@@ -78,7 +96,7 @@ function getBidStatus(car: any, isHighestBidder: boolean) {
 }
 
 export default function MyBidsTab() {
-  const { data: userBids, isLoading, refetch } = useGetUserBidsQuery(undefined);
+  const { data: userBids, isLoading, refetch } = useGetUserBidsQuery<UserBidItem[]>(undefined);
   const { socket, joinCarRoom, leaveCarRoom } = useSocket();
 
   // Real-time Socket.IO synchronization for all active user-bid cars
@@ -86,8 +104,8 @@ export default function MyBidsTab() {
     if (!userBids || userBids.length === 0) return;
 
     const carIds = userBids
-    .map((item: { car?: { _id?: string } }) => item.car?._id)
-    .filter((id): id is string => Boolean(id));
+      .map((item) => item.car._id)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0);
 
     // Join socket rooms for each car the user has bid on
     carIds.forEach((id: string) => joinCarRoom(id));
@@ -145,9 +163,9 @@ export default function MyBidsTab() {
 
       {!isLoading && userBids && userBids.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {userBids.map(({ car, myBidAmount, isHighestBidder }: { car: any; myBidAmount?: number; isHighestBidder?: boolean }) => {
-            const status = getBidStatus(car, isHighestBidder);
-            const isWon = car.status !== "active" && isHighestBidder;
+          {userBids.map(({ car, myBidAmount, isHighestBidder }: UserBidItem) => {
+            const status = getBidStatus(car ?? {}, Boolean(isHighestBidder));
+            const isWon = car?.status !== "active" && Boolean(isHighestBidder);
             const photoUrl = car.photos?.[0] || "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800";
             const totalBidsCount = car.bids ? car.bids.length : (car.totalBids || 0);
 
