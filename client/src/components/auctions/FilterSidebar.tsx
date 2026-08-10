@@ -8,6 +8,7 @@ interface FilterSidebarProps {
     make?: string;
     model?: string;
     category?: string;
+    minPrice?: number;
     maxPrice?: number;
   }) => void;
   initialMake?: string;
@@ -26,7 +27,14 @@ export default function FilterSidebar({
   const [make, setMake] = useState(initialMake);
   const [model, setModel] = useState(initialModel);
   const [category, setCategory] = useState(initialCategory);
-  const [maxPrice, setMaxPrice] = useState<number>(300000);
+  const [minPrice, setMinPrice] = useState<number | undefined>(undefined);
+  const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
+
+  // Helper to apply preset price ranges (e.g., "$150,000+")
+  const handlePricePreset = (min?: number, max?: number) => {
+    setMinPrice(min);
+    setMaxPrice(max);
+  };
 
   const handleApply = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,7 +42,8 @@ export default function FilterSidebar({
       make: make || undefined,
       model: model || undefined,
       category: category || undefined,
-      maxPrice: maxPrice < 300000 ? maxPrice : undefined,
+      minPrice: minPrice,
+      maxPrice: maxPrice,
     });
   };
 
@@ -42,7 +51,8 @@ export default function FilterSidebar({
     setMake("");
     setModel("");
     setCategory("");
-    setMaxPrice(300000);
+    setMinPrice(undefined);
+    setMaxPrice(undefined);
     onFilterChange({});
   };
 
@@ -51,6 +61,7 @@ export default function FilterSidebar({
       <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/20">
         <h2 className="font-['Lato'] font-bold text-[20px]">Filter By</h2>
         <button
+          type="button"
           onClick={handleReset}
           className="text-xs text-amber-300 hover:underline font-semibold"
         >
@@ -59,7 +70,7 @@ export default function FilterSidebar({
       </div>
 
       <form onSubmit={handleApply} className="space-y-4 text-sm">
-        {/* Make */}
+        {/* Make / Brand */}
         <div>
           <label className="block text-xs font-medium mb-1 text-gray-200">Make / Brand</label>
           <select
@@ -89,7 +100,7 @@ export default function FilterSidebar({
           </select>
         </div>
 
-        {/* Category */}
+        {/* Category / Body Type */}
         <div>
           <label className="block text-xs font-medium mb-1 text-gray-200">Body Type</label>
           <select
@@ -104,26 +115,33 @@ export default function FilterSidebar({
           </select>
         </div>
 
-        {/* Price Slider */}
-        <div className="pt-2">
-          <div className="flex justify-between text-xs text-gray-200 mb-1 font-semibold">
-            <span>Max Price Filter:</span>
-            <span className="text-amber-400 font-bold">${maxPrice.toLocaleString()}</span>
-          </div>
-
-          <input
-            type="range"
-            min="10000"
-            max="300000"
-            step="5000"
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(Number(e.target.value))}
-            className="w-full accent-amber-400 cursor-pointer h-2 bg-gray-600 rounded-lg"
-          />
-          <div className="flex justify-between text-[10px] text-gray-400 mt-1">
-            <span>$10,000</span>
-            <span>$300,000+</span>
-          </div>
+        {/* Price Range Selector (Dropdown / Quick Presets matching your UI) */}
+        <div>
+          <label className="block text-xs font-medium mb-1 text-gray-200">Price Range</label>
+          <select
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === "any") handlePricePreset(undefined, undefined);
+              else if (val === "under30k") handlePricePreset(undefined, 30000);
+              else if (val === "30k-80k") handlePricePreset(30000, 80000);
+              else if (val === "80k-150k") handlePricePreset(80000, 150000);
+              else if (val === "150k+") handlePricePreset(150000, undefined); // This sets minPrice to 150000 and clears maxPrice!
+            }}
+            value={
+              minPrice === undefined && maxPrice === undefined ? "any" :
+                minPrice === undefined && maxPrice === 30000 ? "under30k" :
+                  minPrice === 30000 && maxPrice === 80000 ? "30k-80k" :
+                    minPrice === 80000 && maxPrice === 150000 ? "80k-150k" :
+                      minPrice === 150000 && maxPrice === undefined ? "150k+" : "any"
+            }
+            className="w-full bg-[#3D4C94] border border-white/20 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400"
+          >
+            <option value="any">Any Price</option>
+            <option value="under30k">Under $30,000</option>
+            <option value="30k-80k">$30,000 - $80,000</option>
+            <option value="80k-150k">$80,000 - $150,000</option>
+            <option value="150k+">$150,000+</option>
+          </select>
         </div>
 
         <button

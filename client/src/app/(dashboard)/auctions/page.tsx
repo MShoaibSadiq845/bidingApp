@@ -7,26 +7,29 @@ import FilterSidebar from "@/components/auctions/FilterSidebar";
 import { useGetCarsQuery } from "@/store/services/apiSlice";
 import Loading from "@/app/(dashboard)/loading";
 
+interface FilterState {
+  make?: string;
+  model?: string;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  search?: string;
+}
+
 export default function AuctionsPage() {
   const searchParams = useSearchParams();
 
-  const [filters, setFilters] = useState<{
-    make?: string;
-    model?: string;
-    category?: string;
-    maxPrice?: number;
-    search?: string;
-  }>({
+  const [filters, setFilters] = useState<FilterState>({
     make: searchParams.get("make") || undefined,
     model: searchParams.get("model") || undefined,
     category: searchParams.get("category") || undefined,
     minPrice: searchParams.get("minPrice") ? Number(searchParams.get("minPrice")) : undefined,
     maxPrice: searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : undefined,
-  } as any);
+  });
 
   const { data: cars, isLoading, isError } = useGetCarsQuery(filters);
 
-  const handleFilterChange = (newFilters: any) => {
+  const handleFilterChange = (newFilters: FilterState) => {
     setFilters(newFilters);
   };
 

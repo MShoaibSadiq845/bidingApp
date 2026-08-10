@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useGetUserBidsQuery } from "@/store/services/apiSlice";
@@ -12,6 +12,58 @@ function MyBidsLoading() {
     <div className="flex flex-col items-center justify-center min-h-[400px] w-full py-12 space-y-2">
       <LoadingSpinner size="lg" />
       <span className="text-xs font-semibold text-gray-500 animate-pulse">Loading Bids & Auctions...</span>
+    </div>
+  );
+}
+
+// Compact Live Countdown Timer Component
+function CountdownTimer({ endDate }: { endDate: string }) {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+
+  useEffect(() => {
+    const calculateTime = () => {
+      const difference = +new Date(endDate) - +new Date();
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+          mins: Math.floor((difference / 1000 / 60) % 60),
+          secs: Math.floor((difference / 1000) % 60),
+        });
+      } else {
+        setTimeLeft({ days: 0, hours: 0, mins: 0, secs: 0 });
+      }
+    };
+
+    calculateTime();
+    const timer = setInterval(calculateTime, 1000);
+    return () => clearInterval(timer);
+  }, [endDate]);
+
+  return (
+    <div>
+      <span className="text-[10px] text-gray-400 block mb-1 font-medium">Time Left</span>
+      <div className="flex items-center gap-1">
+        <div className="border border-gray-200 rounded px-1 py-0.5 text-center bg-gray-50 min-w-[24px]">
+          <span className="font-bold text-[10px] text-gray-800 block">{timeLeft.days}</span>
+          <span className="text-[7px] text-gray-400 block uppercase">Days</span>
+        </div>
+        <span className="text-[10px] font-bold text-gray-400">:</span>
+        <div className="border border-gray-200 rounded px-1 py-0.5 text-center bg-gray-50 min-w-[24px]">
+          <span className="font-bold text-[10px] text-gray-800 block">{String(timeLeft.hours).padStart(2, "0")}</span>
+          <span className="text-[7px] text-gray-400 block uppercase">Hours</span>
+        </div>
+        <span className="text-[10px] font-bold text-gray-400">:</span>
+        <div className="border border-gray-200 rounded px-1 py-0.5 text-center bg-gray-50 min-w-[24px]">
+          <span className="font-bold text-[10px] text-gray-800 block">{String(timeLeft.mins).padStart(2, "0")}</span>
+          <span className="text-[7px] text-gray-400 block uppercase">Mins</span>
+        </div>
+        <span className="text-[10px] font-bold text-gray-400">:</span>
+        <div className="border border-gray-200 rounded px-1 py-0.5 text-center bg-gray-50 min-w-[24px]">
+          <span className="font-bold text-[10px] text-gray-800 block">{String(timeLeft.secs).padStart(2, "0")}</span>
+          <span className="text-[7px] text-gray-400 block uppercase">Secs</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -52,6 +104,7 @@ export default function MyBidsTab() {
             const status = getBidStatus(car, isHighestBidder);
             const isWon = car.status !== "active" && isHighestBidder;
             const photoUrl = car.photos?.[0] || "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800";
+            const totalBidsCount = car.bids ? car.bids.length : (car.totalBids || 0);
 
             return (
               <div
@@ -61,7 +114,7 @@ export default function MyBidsTab() {
                 <div>
                   <div className="p-3 flex items-center justify-between">
                     <span className="bg-[#2E3D83] text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-                      {car.category}
+                      {car.category || "Sedan"}
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 ${status.color}`}>
                       {status.icon}
@@ -84,6 +137,7 @@ export default function MyBidsTab() {
                     )}
                   </div>
 
+                  {/* Pricing grid */}
                   <div className="grid grid-cols-2 gap-2 px-3 py-2 text-xs">
                     <div className="bg-[#EEF4FF] p-2 rounded-lg text-center">
                       <span className="font-extrabold text-xs text-gray-900 block">${car.currentBid?.toLocaleString()}</span>
@@ -95,14 +149,21 @@ export default function MyBidsTab() {
                     </div>
                   </div>
 
-                  <div className="px-3 pb-1 text-center">
-                    <span className="text-[10px] text-gray-400 uppercase font-medium">
-                      Auction {car.status === "active" ? "Live" : car.status}
-                    </span>
+                  {/* Timer & Total Bids Row */}
+                  <div className="px-4 py-2 border-t border-gray-100 flex items-center justify-between">
+                    {car.status === "active" && car.endDate ? (
+                      <CountdownTimer endDate={car.endDate} />
+                    ) : (
+                      <div>
+                        <span className="text-[10px] text-gray-400 block mb-0.5 font-medium">Auction Status</span>
+                        <span className="text-xs font-bold text-gray-700 uppercase">{car.status}</span>
+                      </div>
+                    )}
+
                   </div>
                 </div>
 
-                <div className="p-3 pt-0 space-y-2">
+                <div className="p-3 pt-2 space-y-2">
                   {isWon && (
                     <Link
                       href={`/payment/${car._id}`}
@@ -113,7 +174,7 @@ export default function MyBidsTab() {
                   )}
                   <Link
                     href={`/auctions/${car._id}`}
-                    className="w-full bg-[#2E3D83] hover:bg-[#202c61] text-white py-2 rounded-lg font-bold text-xs transition-colors block text-center shadow-sm"
+                    className="w-full bg-[#2E3D83] hover:bg-[#202c61] text-white py-2 rounded-lg font-bold text-xs transition-colors block text-center shadow-sm uppercase tracking-wider"
                   >
                     View Auction
                   </Link>
