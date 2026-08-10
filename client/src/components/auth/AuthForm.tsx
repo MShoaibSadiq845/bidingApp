@@ -489,7 +489,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                   <input type="checkbox" id="remember-me" {...loginForm.register("rememberMe")} />
                   <span>Remember me</span>
                 </label>
-                <a href="#" className="auth-forgot">Forgot Password</a>
+                {/* <a href="#" className="auth-forgot">Forgot Password</a> */}
               </div>
               {loginForm.formState.errors.rememberMe && (
                 <p className="auth-field-error" style={{ marginTop: "-12px", marginBottom: "16px" }}>
